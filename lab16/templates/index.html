@@ -4,23 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image Uploader</title>
-    <link rel="stylesheet" href="{{url_for('static', filename='imguploader_style.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='imguploader_style.css') }}">
 </head>
 <body>
-    <h1 class="title">Uploader Image app by Jiaxi Pang</h1>
-    <form id="uploadForm">
-        <input type="file" name="image" id="imageInput" required/>
-        <button type="submit" class="btnupload">Upload Image</button>
-    </form>
-    <p id="message">Testing</p>
-    <h2 class="subtitle">Gallery</h2>
-    <div class="gallery">
-        {% for image in images %}
-        <div class="card">
-            <img src="{{url_for('static', filename='uploads/+image.filename')}}">
-        </div>
-        {% endfor %}
-    </div>
-    <script src="{{url_for('static',filename='imguploader_script.js')}}"></script>
+    <main>
+        <h1 class="title">Image Uploader</h1>
+
+        <form id="uploadForm" action="{{ url_for('upload_image') }}" method="post" enctype="multipart/form-data">
+            <label for="imageInput">Choose an image</label>
+            <input type="file" name="image" id="imageInput"
+                   accept=".png,.jpg,.jpeg,.gif,image/png,image/jpeg,image/gif" required>
+            <button type="submit" class="btnupload">Upload Image</button>
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+        <section>
+            <h2 class="subtitle">Gallery</h2>
+            <div class="gallery">
+                {% for image in images %}
+                <article class="card" id="image-{{ image.id }}">
+                    <img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}"
+                         alt="{{ image.filename }}" loading="lazy">
+                    <button type="button" class="delete-button" data-delete-id="{{ image.id }}">
+                        Delete
+                    </button>
+                </article>
+                {% else %}
+                <p>No images uploaded yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='imguploader_script.js') }}"></script>
 </body>
 </html>
